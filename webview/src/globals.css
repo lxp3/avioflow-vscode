@@ -1,21 +1,173 @@
-@import "tailwindcss";
-
+:root {
+  --control-height: 39px;
+  --bg: white;
+  --text: #18261e;
+  --muted: #657269;
+  --muted-bg: #f7faf8;
+  --line: #dce6df;
+  --accent: #2f855a;
+  --mono: var(--vscode-editor-font-family, monospace);
+  font: var(--vscode-font-size, 13px) var(--vscode-font-family, system-ui);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+}
 * {
   box-sizing: border-box;
 }
-
-html, body {
+body,
+html {
   margin: 0;
   padding: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #ffffff;
-  color: #333333;
+  background: #f3f6f4;
+  color: var(--text);
+}
+#app {
+  max-width: 1480px;
+  margin: auto;
+  padding: 20px;
+}
+@media (max-width: 740px) {
+  #app {
+    padding: 6px;
+  }
+}
+header,
+footer,
+.notice,
+label,
+button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+header,
+footer,
+.notice {
+  padding: 5px 10px;
+  flex: none;
+  flex-wrap: wrap;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+header {
+  min-height: 60px;
+  gap: 3px;
+}
+footer {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 25px;
+  background: var(--muted-bg);
 }
 
-#app {
-  height: 100%;
-  width: 100%;
+.notice {
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.spacer {
+  flex: 1;
+}
+button,
+input,
+select {
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  border-radius: 4px;
+  border: 1px solid var(--vscode-contrastBorder, transparent);
+  background: transparent;
+}
+select,
+input[type="number"] {
+  background: white;
+  border-color: var(--line);
+  height: 36px;
+  padding: 0 8px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  min-width: var(--control-height);
+  height: var(--control-height);
+}
+button:hover {
+  background: #edf6f0;
+}
+button[aria-pressed="true"] {
+  color: #246c47;
+  background: #def1e5;
+}
+button.play,
+button.primary {
+  background: var(--accent);
+  color: white;
+}
+button.play:hover,
+button.primary:hover {
+  background: #236b46;
+}
+button svg,
+label svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+time,
+.zoom {
+  font: 15px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+time {
+  padding: 0 6px;
+}
+time span {
+  color: var(--muted);
+}
+.volume {
+  margin-left: 10px;
+}
+input[type="range"] {
+  width: 105px;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.zoom {
+  width: 112px;
+  min-width: 0;
+}
+@media (max-width: 740px) {
+  .volume {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  time span,
+  header .spacer {
+    display: none;
+  }
+  header {
+    justify-content: center;
+  }
+  footer {
+    font-size: 10px;
+  }
+}
+
+button.play {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.primary {
+  padding: 0 19px;
 }

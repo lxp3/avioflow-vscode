@@ -1,27 +1,23 @@
 {
-    "compilerOptions": {
-        "module": "Node16",
-        "target": "ES2022",
-        "outDir": "out",
-        "lib": [
-            "ES2022",
-            "DOM"
-        ],
-        "sourceMap": true,
-        "strict": true,
-        "noImplicitAny": true,
-        "noImplicitReturns": true,
-        "noFallthroughCasesInSwitch": true,
-        "esModuleInterop": true,
-        "skipLibCheck": true,
-        "moduleResolution": "Node16"
-    },
-    "include": [
-        "src/**/*",
-        "webview/**/*"
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "rootDir": "src",
+    "outDir": "out",
+    "skipLibCheck": true,
+    "types": [
+      "node",
+      "vscode"
     ],
-    "exclude": [
-        "node_modules",
-        ".vscode-test"
-    ]
+    "paths": {
+      "avioflow": [
+        "./out/node_modules/avioflow/src/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
 }

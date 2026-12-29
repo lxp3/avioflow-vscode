@@ -1,82 +1,66 @@
 # Avioflow Audio Preview
 
-Avioflow Audio Preview 是一款面向 Visual Studio Code 的音频可视化插件。直接在资源管理器中打开音频文件，即可查看元信息、多通道波形并进行播放、定位与缩放。
+在 VS Code 桌面版中查看波形、Mel 频谱和音频元数据，试听并导出整段音频或选区。
 
-![Avioflow Audio Preview](https://raw.githubusercontent.com/lxp3/avioflow-vscode/main/resources/image-20260813.gif)
+![波形与频谱](resources/preview.webp)
 
-## 功能特性
+通过命令面板运行 **Avioflow: Open Audio File**。如果文件已由其他播放器打开，使用 **Reopen Editor With… → Avioflow Audio Preview**。视频文件可从资源管理器右键菜单选择 **Preview Audio Track**。
 
-- **多通道波形**：每个音频通道独立成轨并使用不同颜色，便于观察声道差异。
-- **音频元信息**：显示文件大小、容器、通道数、编码、采样率、样本格式、时长和码率。
-- **交互式时间轴**：点击或拖动播放位置线可精确定位，水平拖动画布可浏览放大后的波形。
-- **自由缩放**：支持鼠标滚轮、缩放按钮和直接输入 `1–50×` 缩放倍数。
-- **播放与音量控制**：支持播放、暂停、进度调整和音量调节，播放器时间精确到毫秒。
-- **长音频分页**：根据采样率和通道数动态控制单页内存占用，可通过左右按钮切换音频分段。
-- **可调轨道高度**：拖动画布底部手柄可同时调整所有通道轨道高度。
-- **快速加载**：元信息优先显示，波形数据在 WebAssembly 解码完成后加载。
-
-## 支持格式
-
-插件使用 Avioflow WebAssembly 解码核心，支持当前 WASM 构建提供的音频编码与容器格式，包括：
-
-- MP3、WAV、FLAC、AAC、M4A
-- Ogg Vorbis、Opus、WebM、Matroska
-- AIFF、APE、WMA、Musepack、WavPack
-- AC-3、DSF、Shorten、TAK、TTA
-- 多种原始 PCM 格式
-
-实际支持能力由随插件发布的 Avioflow WASM 版本决定。
-
-## 使用方法
-
-1. 在 VS Code 资源管理器中找到音频文件。
-2. 单击文件，Avioflow 会作为自定义编辑器打开。
-3. 等待波形生成后即可播放、定位、缩放或调整轨道高度。
-
-如果文件没有自动使用 Avioflow 打开，可在文件标签或资源管理器菜单中选择 **Reopen Editor With...**，然后选择 **Avioflow Audio Preview**。
-
-### 常用操作
+默认打开「元信息」标签页，显示完整路径和四行两列的元数据表格。切换到「音频处理」可试听和导出。样本格式显示解码器的输出类型。多音轨文件可在表格下方选择音轨。
 
 | 操作 | 功能 |
-| --- | --- |
+|---|---|
 | 空格 | 播放或暂停 |
-| 单击波形 | 修改播放位置 |
-| 拖动播放位置线 | 连续调整播放进度 |
-| 水平拖动画布 | 浏览放大后的波形区域 |
-| 鼠标滚轮 | 缩放时间轴 |
-| 输入缩放倍数 | 直接设置 `1–50×` 缩放 |
-| 拖动画布底部 | 调整通道轨道高度 |
-| 左右分段按钮 | 切换长音频的当前解码区间 |
+| 单击、拖动播放线 | 定位 |
+| 拖动波形、拖动选区边界 | 创建或调整选区 |
+| 拖动选区内部 | 平移选区，保持时长 |
+| Ctrl / ⌘ 拖动 | 在选区内重新选择 |
+| Esc / L | 清除选区 / 切换循环 |
+| ch-0 / ch-1 | 第一个和第二个声道，立体声通常为左、右声道 |
+| 静音 | 关闭当前声道的声音，再次点击恢复 |
+| 滚轮、+、− | 缩放时间轴 |
+| Shift 拖动、中键拖动 | 平移视口 |
+| Z | 适应选区 |
+| 0 | 恢复 1× 缩放，显示全部 |
+| 工具栏顺时针箭头 | 停止播放并回到开头，清除选区，恢复音量、静音、循环、视图和处理参数 |
+| 方向键左右，配合 Shift | 跳转 1 秒或 5 秒 |
+| Home / End | 文件开头 / 结尾 |
+| F | 切换波形、频谱和组合视图 |
+| 拖动轨道底部横线 | 调整高度，双击恢复 |
+| 导出按钮 | 将选区或完整音轨另存为音频文件 |
 
-## 工作原理
+频谱使用 Mel 刻度，从 0 Hz 到采样率的一半。FFT 长度 1024，步长 128，增益 10 dB，动态范围 80 dB。组合视图中每个声道的波形和频谱共享时间轴与选区。放大后时间轴依次显示秒、毫秒和采样帧编号。
 
-音频解码由基于 C++、FFmpeg 和 WebAssembly 的 [Avioflow](https://github.com/lxp3/avioflow) 完成。扩展使用 WASM 输出的 PCM samples 构建多级峰值数据，并在 Svelte Webview 中通过 Canvas 绘制波形。
+底栏统计当前视口的峰值、均方根和满幅采样点。音频按需解码，长音频初始显示前 120 秒。
 
-长音频不会一次性把完整 PCM 发送到界面。插件根据内存预算动态划分时间区间，每次只解码和展示当前分段，以降低 WASM、Extension Host 和 Webview 的内存压力。
+## 音频处理
 
-## 本地开发
+默认输出为 16 kHz 单声道 WAV（PCM S16）。点击「重置参数」恢复处理参数。
 
-环境要求：Node.js 22 或兼容版本，以及 npm。
+拖动波形或频谱选择片段，也可以在处理范围中选择整段音频。选择输出格式、采样率和声道。WAV 可选 U8、S16、S24、S32 或 F32。MP3、M4A/AAC 和 OGG/Opus 可设置码率。FLAC 使用无损压缩。可用格式由当前编码器决定。
 
-```bash
+展开「编辑设置」调整增益、淡入及淡出时长。试听播放处理后的 PCM，导出时再编码。播放音量和静音不会写入文件。点击「导出」另存为新文件。
+
+## 本地构建
+
+使用 Node.js 22 或更高版本和 tar。构建脚本按 `package.json` 的 `avioflowVersion` 从 [avioflow Releases](https://github.com/lxp3/avioflow/releases) 下载当前平台的 Node-API 运行包，校验 SHA-256 后解压到 `out/node_modules`。
+
+```sh
 npm ci
 npm run build
-```
-
-在 VS Code 中按 `F5` 启动 Extension Development Host，然后打开音频文件进行调试。
-
-生成 VSIX：
-
-```bash
+npm test
+node benchmarks/preview.cjs /path/to/audio.wav
 npm run package
 ```
 
-安装本地 VSIX：
+使用 F5 调试。VSIX 包含当前平台的原生模块和 JavaScript 接口，安装后可离线使用。
 
-```bash
-code --install-extension avioflow-<version>.vsix
+本地联调时，在主库根目录运行 `node nodejs/scripts/package-runtime.mjs`，再在插件目录执行以下命令。
+
+```sh
+export AVIOFLOW_RELEASE_DIR=../avioflow/build-nodejs/release
+npm run build
+npm test
 ```
 
-## License
-
-本项目使用仓库中 [LICENSE](LICENSE) 所声明的许可证。
+插件 CI 直接使用已发布的运行包。升级依赖时，先发布主库的 `v<版本>-node` 标签，再更新插件的 `avioflowVersion`。
