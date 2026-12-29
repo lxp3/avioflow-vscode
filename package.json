@@ -3,7 +3,7 @@
   "displayName": "Avioflow",
   "description": "Native audio preview, waveform, spectrogram and selection export",
   "version": "0.0.0",
-  "avioflowVersion": "0.9.0",
+  "avioflowVersion": "0.10.0",
   "publisher": "lxp3",
   "repository": {
     "type": "git",
